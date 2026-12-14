@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atendimento dos leads — vendas de corretoras (out–dez/2026)</title>
+<style>
+  :root{--bg:#0f1623;--line:#27344a;--txt:#e8edf5;--muted:#93a1b8;--faint:#64748b;--card:#141d2c;
+        --blue:#5b8bc4;--lead:#f2820d;--lead2:#ffa94d;--ok:#2dd4a7;--bad:#ef6a6a;--viol:#a78bfa;--yel:#f2c14e;--grey:#7b8aa3}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.45;padding:26px 28px 56px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+  h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+  h1 small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:5px}
+  .badge{font-size:12px;color:var(--muted);text-align:right}
+  .filterbar{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
+  .filterbar .fl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin-right:4px}
+  .filterbar button{font-size:12.5px;font-weight:600;color:var(--muted);background:#1b2638;border:1px solid var(--line);border-radius:8px;padding:6px 15px;cursor:pointer}
+  .filterbar button:hover{border-color:var(--lead2);color:var(--txt)}
+  .filterbar button.on{background:var(--lead);border-color:var(--lead);color:#0f1623}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:8px}
+  .kpi{background:linear-gradient(160deg,#1b2638,#161f2f);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+  .kpi small{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  .kpi b{display:block;font-size:28px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi em{font-style:normal;font-size:11.5px;color:var(--faint)}
+  .def{font-size:12px;color:var(--faint);margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+  .panel.w{grid-column:1/-1}
+  .panel h2{font-size:14px;font-weight:700;margin-bottom:2px}
+  .panel .cap{font-size:11.5px;color:var(--muted);margin-bottom:12px;line-height:1.4}
+  .r{display:grid;grid-template-columns:140px minmax(0,1fr) 108px;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}
+  .r .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt)}
+  .r .t{height:12px;background:#1b2638;border-radius:3px;overflow:hidden}
+  .r .t i{display:block;height:100%;border-radius:3px}
+  .r .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  svg text{fill:var(--muted);font-size:10.5px}
+  .lg{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+  .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  th{color:var(--muted);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px}
+  th:first-child,td:first-child{text-align:left}
+  tr.hot td.nao{color:var(--bad);font-weight:700}
+  footer{font-size:11.5px;color:var(--faint);line-height:1.6;border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+  footer b{color:var(--muted)}
+  .tip{position:fixed;pointer-events:none;background:#0c121d;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header>
+  <h1>Atendimento dos leads · vendas de corretoras<small>o que aconteceu com o lead nosso que comprou pela corretora — falou conosco? parou de responder? como terminou na GUP?</small></h1>
+  <div class="badge"><b>Out–dez/2026</b> · métrica = vidas<br>dezembro parcial (vendas até 13/12; PF até 11/12)</div>
+</header>
+<div class="filterbar"><span class="fl">Mês da venda</span>
+  <button data-m="todos" class="on">Todos</button><button data-m="2026-10">Outubro</button><button data-m="2026-11">Novembro</button><button data-m="2026-12">Dezembro</button></div>
+<div class="kpis" id="k"></div>
+<p class="def">Falaram conosco = o cliente escreveu ou um agente respondeu em alguma sessão do lead antes da venda. Universo = vendas de corretora cujo telefone casa com um lead nosso (régua 2025 + 2026).</p>
+<div class="grid">
+  <div class="panel w"><h2>1 · Do primeiro contato ao desfecho na GUP</h2><div class="cap">Cada faixa é um grupo de vidas; a largura é o volume. Desfecho = tag de encerramento da sessão.</div><svg id="sk" width="100%" viewBox="0 0 960 340"></svg></div>
+  <div class="panel"><h2>2 · O que a GUP registrou no fim</h2><div class="cap">% das vidas com sessão</div><div id="des"></div></div>
+  <div class="panel"><h2>3 · Evolução por semana da venda</h2><div class="cap">% falaram conosco · % pararam de responder</div><div class="lg"><span><i style="background:var(--blue)"></i>Falaram conosco</span><span><i style="background:var(--lead)"></i>Parou de responder</span></div><svg id="ln" width="100%" viewBox="0 0 440 190"></svg></div>
+  <div class="panel"><h2>4 · Não falamos, por segmento</h2><div class="cap">% das vidas sem conversa com o cliente · vidas com sessão</div><div id="seg"></div></div>
+  <div class="panel"><h2>5 · Idade do lead no dia da venda</h2><div class="cap" id="idp"></div><svg id="id" width="100%" viewBox="0 0 440 190"></svg></div>
+  <div class="panel"><h2>6 · Falou conosco, conforme as tentativas</h2><div class="cap">% que falou · vidas, por nº de sessões do lead antes da venda</div><div id="tent"></div></div>
+  <div class="panel"><h2>7 · Origem do lead e quem ficou sem contato</h2><div class="cap">% não falamos · vidas, as 8 maiores origens (vermelho: 40% ou mais)</div><div id="org"></div></div>
+  <div class="panel"><h2>8 · Hora do primeiro contato</h2><div class="cap">% não falamos, por hora em que o lead chegou (vermelho: acima da média do mês)</div><svg id="hr" width="100%" viewBox="0 0 440 190"></svg></div>
+  <div class="panel"><h2>9 · Tempo até a primeira resposta do agente</h2><div class="cap" id="dlp"></div><svg id="dl" width="100%" viewBox="0 0 440 190"></svg></div>
+  <div class="panel"><h2>10 · Corretoras com mais vidas sem contato</h2><div class="cap">Vidas vendidas pela corretora, lead nosso, que não falou conosco</div><div id="cor"></div></div>
+  <div class="panel w"><h2>11 · Corretoras: atendimento do lead que elas venderam</h2><div class="cap">As 30 maiores em vidas-lead no período · linha em vermelho = mais de 25% das vidas sem contato nosso</div>
+    <table><thead><tr><th>Corretora</th><th>Vidas-lead</th><th>Falaram</th><th>Não falamos</th><th>% sem contato</th><th>Parou de responder</th><th>Fechado na GUP</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<div class="tip" id="tip"></div>
+<footer>
+  <b>Método.</b> Cada venda de corretora (PF, PME ou Adesão) cujo telefone casa com um lead nosso — 1º contato do lead ≤ data da venda — entra com todas as sessões do lead até a data da venda (GUP 2026 + jan–out/2025).
+  <b>Falou conosco</b>: o cliente escreveu (First Customer Message) ou um agente respondeu (Agent First Response). <b>Desfecho</b> (tag de encerramento das sessões, o mais avançado vale): Fechado na GUP (10/10.B) › Conversou e perdeu (conversa comercial sem fechamento) › Parou de responder (23/24: sem resposta do cliente) › Improdutivo (SAC, não quer, sem abrangência, plano ativo etc.) › Sem tag de encerramento.
+  <b>Limites.</b> Só leads com sessão local entram nos percentuais — 964 vidas ficam de fora (lead de nov/dez de 2025, sem arquivo de sessão). O tempo até a 1ª resposta só existe quando a GUP registra o horário. O desfecho é o da conversa na GUP, não o status do contrato.
+  Outubro fica 15 vidas abaixo do publicado (congelado em 12/11). A lista vida a vida com telefone e ID de sessão é arquivo local (não publicado).
+</footer>
+<script>
+const D = {"todos":{"V":26614,"S":25650,"falou":20629,"ag":17944,"cli":20502,"des":[1498,4633,10310,4300,4909],"fl":[[1216,4003,8803,2938,984],[31,79,242,493,1840],[251,551,1265,869,2085]],"seg":{"ADE":[2504,636],"PF":[7192,1535],"PME":[15954,2850]},"idade":[[402,349],[1987,1839],[3466,3236],[3908,3315],[15887,11890]],"tent":[[12926,9190],[5805,4970],[2874,2592],[2347,2226],[1698,1651]],"org":[["Carrinho Abandonado",2908,480],["Espontâneo",2496,495],["Site Contrate Online",1523,239],["Corporate",945,529],["Fora do horário",853,94],["Televendas",433,60],["PF Conecta Parcerias",414,88],["PF Eugenia | HAP",398,6]],"hora":[[318,49],[209,17],[150,19],[73,7],[50,3],[42,1],[63,4],[76,3],[1144,225],[1124,139],[1128,93],[2545,385],[2327,500],[2263,525],[2476,515],[2279,497],[1997,389],[1876,425],[1694,361],[1444,357],[887,199],[739,181],[393,69],[353,58]],"delay":[1154,1825,1308,1198,1176,2382,1164],"sem":[["28/09",1073,81.4,40.2],["05/10",2745,78.6,41.2],["12/10",1976,78.5,42.0],["19/10",2257,78.6,40.1],["26/10",2754,80.3,43.0],["02/11",2050,81.0,41.6],["09/11",3042,82.3,41.4],["16/11",2191,82.5,41.4],["23/11",2250,81.4,36.0],["30/11",2861,79.2,39.5],["07/12",2451,81.3,35.7]],"corr":[["Linda Src Servicos De Planos De Sa",842,187,310,136],["D P White Repres E Serv",619,88,201,23],["Fenix Saude",594,154,181,113],["Quali Planos De Saude E Servicos E",421,60,167,11],["Joao Vitor Aguitoni Clemente",421,69,173,51],["Asf Saude E Beneficos",347,57,126,23],["Felipe Furtado Carneiro",344,89,140,29],["Sl 91 Salvador Conceito Em Vendas",316,73,114,24],["Sl91 Salvador Conceito Em Vendas",314,58,146,21],["Sl91 Salvador Conceito Em Vendas",249,37,109,16],["Uniclass Corretora De Seguros",240,25,69,4],["Qualy V S A Intermediacao",239,36,100,4],["Usina Do Seguro Administradora E C",236,56,91,7],["Corretora Viver Planos Saude Quali",233,54,46,34],["Plena Saude Adm. E Prest. De Serv",224,60,98,9],["Felipe Furtado Carneiro",218,59,93,8],["C Camara Corretora De Planos De Sa",207,36,82,28],["Ser Med Solucoes Em Saude",207,38,84,20],["Gps Consult Em Planos De Saude",201,38,78,6],["Happlan Corretora De Plano De Saud",191,37,65,8],["Familia Mais Saude Adm Planos De S",190,40,80,12],["Felipe Furtado Carneiro",183,35,77,3],["Linda S R Caetano Servicos Plan Sa",175,21,42,60],["Bliss Assessoria Em Plano De Saude",173,44,50,4],["Dinasty Corretora De Seguros Unipe",172,34,74,4],["Happlan Corretora De Plano De Saud",170,29,62,7],["1A38-Felipe Furtado Carneiro",169,28,75,16],["Superseg Corretora De Seguros Soci",169,22,62,19],["F Furtado Carneiro",160,26,75,9],["Best Company Corretora De Seguros",157,17,73,3]],"cornao":[["Linda Src Servicos De Planos De Sa",187],["Fenix Saude",154],["Felipe Furtado Carneiro",89],["D P White Repres E Serv",88],["Sl 91 Salvador Conceito Em Vendas",73],["Joao Vitor Aguitoni Clemente",69],["Plena Saude Adm. E Prest. De Serv",60],["Quali Planos De Saude E Servicos E",60]]},"2026-10":{"V":10580,"S":10184,"falou":8093,"ag":7184,"cli":8084,"des":[616,1876,4248,1871,1573],"fl":[[505,1555,3593,1247,284],[20,33,111,194,551],[91,288,544,430,738]],"seg":{"ADE":[794,196],"PF":[2691,633],"PME":[6699,1262]},"idade":[[132,131],[740,739],[1335,1299],[1567,1278],[6410,4646]],"tent":[[5260,3742],[2172,1818],[1124,998],[974,904],[654,631]],"org":[["Carrinho Abandonado",1410,190],["Espontâneo",1033,232],["Site Contrate Online",624,120],["Corporate",300,156],["Fora do horário",289,29],["PF Conecta Parcerias",185,55],["PF Eugenia Cotacao | HAP",180,0],["Televendas",172,17]],"hora":[[127,22],[70,12],[57,8],[17,4],[20,3],[17,0],[19,1],[33,3],[481,106],[465,61],[438,35],[1091,166],[934,180],[921,236],[979,205],[869,194],[805,154],[675,174],[633,152],[579,148],[346,79],[324,88],[146,34],[138,26]],"delay":[494,766,565,478,447,1012,498],"sem":[["28/09",1073,81.4,40.2],["05/10",2745,78.6,41.2],["12/10",1976,78.5,42.0],["19/10",2257,78.6,40.1],["26/10",2133,81.4,44.6]],"corr":[["Linda Src Servicos De Planos De Sa",309,70,120,46],["D P White Repres E Serv",289,44,105,13],["Fenix Saude",241,63,58,47],["Quali Planos De Saude E Servicos E",213,28,105,8],["Joao Vitor Aguitoni Clemente",175,31,75,29],["Asf Saude E Beneficos",174,32,73,14],["Felipe Furtado Carneiro",158,45,61,14],["Sl91 Salvador Conceito Em Vendas",140,28,77,8],["Corretora Viver Planos Saude Quali",109,33,21,15],["Happlan Corretora De Plano De Saud",109,18,35,4],["Sl 91 Salvador Conceito Em Vendas",106,30,40,9],["C Camara Corretora De Planos De Sa",105,12,61,12],["Usina Do Seguro Administradora E C",100,30,39,4],["Qualy V S A Intermediacao",92,13,41,0],["Sl91 Salvador Conceito Em Vendas",91,15,40,6],["Gps Consult Em Planos De Saude",90,19,35,1],["Bliss Assessoria Em Plano De Saude",87,23,33,0],["Plena Saude Adm. E Prest. De Serv",86,27,37,6],["Ser Med Solucoes Em Saude",84,12,33,15],["Familia Mais Saude Adm Planos De S",82,20,34,10],["Superseg Corretora De Seguros Soci",78,12,27,16],["Felipe Furtado Carneiro",76,23,36,3],["G2M Solucoes Em Plano De Saude",76,20,21,8],["Digital Brasil Plano De Saude",75,15,39,2],["Felipe Furtado Carneiro",75,20,30,0],["Uniclass Corretora De Seguros",75,4,36,3],["Happlan Corretora De Plano De Saud",67,5,19,2],["Vida Saude Corretora De Planos",67,11,26,0],["Mk Planos De Saude",66,17,34,3],["Integra Vita Gestao De Benef E Cor",64,15,24,5]],"cornao":[["Linda Src Servicos De Planos De Sa",70],["Fenix Saude",63],["Felipe Furtado Carneiro",45],["D P White Repres E Serv",44],["Corretora Viver Planos Saude Quali",33],["Asf Saude E Beneficos",32],["Joao Vitor Aguitoni Clemente",31],["Sl 91 Salvador Conceito Em Vendas",30]]},"2026-11":{"V":11243,"S":10856,"falou":8812,"ag":7582,"cli":8744,"des":[627,1933,4343,1674,2279],"fl":[[497,1710,3740,1194,441],[9,38,95,165,923],[121,185,508,315,915]],"seg":{"ADE":[1052,269],"PF":[3319,654],"PME":[6485,1121]},"idade":[[220,170],[957,820],[1434,1323],[1769,1547],[6476,4952]],"tent":[[5446,3911],[2505,2174],[1224,1097],[959,917],[722,713]],"org":[["Carrinho Abandonado",1089,213],["Espontâneo",996,190],["Site Contrate Online",706,95],["Fora do horário",413,47],["Corporate",409,242],["PF Eugenia | HAP",208,4],["PF Carrinho | HAP",194,0],["Televendas",162,24]],"hora":[[156,25],[113,5],[75,10],[36,3],[21,0],[13,1],[33,1],[32,0],[487,88],[431,59],[472,38],[1027,145],[998,217],[974,223],[1033,214],[959,218],[840,156],[852,185],[758,125],[594,140],[372,81],[288,67],[163,21],[129,22]],"delay":[475,730,489,500,498,963,512],"sem":[["26/10",621,76.3,37.4],["02/11",2050,81.0,41.6],["09/11",3042,82.3,41.4],["16/11",2191,82.5,41.4],["23/11",2250,81.4,36.0],["30/11",702,75.9,40.6]],"corr":[["Linda Src Servicos De Planos De Sa",363,81,129,60],["Joao Vitor Aguitoni Clemente",195,31,73,22],["D P White Repres E Serv",179,36,60,10],["Fenix Saude",175,43,74,20],["Sl 91 Salvador Conceito Em Vendas",161,30,56,14],["Quali Planos De Saude E Servicos E",146,23,41,3],["Felipe Furtado Carneiro",137,27,58,10],["Asf Saude E Beneficos",135,13,44,4],["Sl91 Salvador Conceito Em Vendas",127,22,55,9],["Uniclass Corretora De Seguros",125,8,23,1],["Sl91 Salvador Conceito Em Vendas",123,19,47,8],["Qualy V S A Intermediacao",113,16,46,4],["Felipe Furtado Carneiro",106,25,42,3],["Usina Do Seguro Administradora E C",102,22,41,2],["Plena Saude Adm. E Prest. De Serv",102,24,48,1],["C Camara Corretora De Planos De Sa",94,20,21,16],["Linda S R Caetano Servicos Plan Sa",93,12,23,26],["1A38-Felipe Furtado Carneiro",92,15,41,11],["Felipe Furtado Carneiro",90,14,37,3],["Varela Corretora De Seguros",82,1,79,0],["Ser Med Solucoes Em Saude",80,19,33,2],["Dinasty Corretora De Seguros Unipe",80,9,46,0],["F Furtado Carneiro",79,14,44,3],["Corretora Viver Planos Saude Quali",78,19,19,17],["Sl91 Sao Paulo Conceito Em Vendas",77,19,35,8],["Gps Consult Em Planos De Saude",77,11,32,4],["Familia Mais Saude Adm Planos De S",75,14,24,2],["47A9-Happlan Corretora De Plano De",73,21,17,4],["Raise Tech",71,5,50,0],["Superseg Corretora De Seguros Soci",68,7,17,0]],"cornao":[["Linda Src Servicos De Planos De Sa",81],["Fenix Saude",43],["D P White Repres E Serv",36],["Joao Vitor Aguitoni Clemente",31],["Sl 91 Salvador Conceito Em Vendas",30],["Felipe Furtado Carneiro",27],["Felipe Furtado Carneiro",25],["Plena Saude Adm. E Prest. De Serv",24]]},"2026-12":{"V":4791,"S":4610,"falou":3724,"ag":3178,"cli":3674,"des":[255,824,1719,755,1057],"fl":[[214,738,1470,497,259],[2,8,36,134,366],[39,78,213,124,432]],"seg":{"ADE":[658,171],"PF":[1182,248],"PME":[2770,467]},"idade":[[50,48],[290,280],[697,614],[572,490],[3001,2292]],"tent":[[2220,1537],[1128,978],[526,497],[414,405],[322,307]],"org":[["Espontâneo",467,73],["Carrinho Abandonado",409,77],["Corporate",236,131],["Site Contrate Online",193,24],["Fora do horário",151,18],["Televendas",99,19],["PF Carrinho | HAP",77,0],["PF Conecta Parcerias",73,8]],"hora":[[35,2],[26,0],[18,1],[20,0],[9,0],[12,0],[11,2],[11,0],[176,31],[228,19],[218,20],[427,74],[395,103],[368,66],[464,96],[451,85],[352,79],[349,66],[303,84],[271,69],[169,39],[127,26],[84,14],[86,10]],"delay":[185,329,254,220,231,407,154],"sem":[["30/11",2159,80.2,39.1],["07/12",2451,81.3,35.7]],"corr":[["Fenix Saude",178,48,49,46],["Linda Src Servicos De Planos De Sa",170,36,61,30],["D P White Repres E Serv",151,8,36,0],["Quali Planos De Saude E Servicos E",62,9,21,0],["Sl91 Salvador Conceito Em Vendas",51,11,22,5],["Joao Vitor Aguitoni Clemente",51,7,25,0],["Felipe Furtado Carneiro",49,17,21,5],["Sl 91 Salvador Conceito Em Vendas",49,13,18,1],["Corretora Viver Planos Saude Quali",46,2,6,2],["Best Company Corretora De Seguros",44,2,20,0],["Ser Med Solucoes Em Saude",43,7,18,3],["Happlan Corretora De Plano De Saud",42,5,13,5],["Ma Corretora De Planos De Saude",40,0,12,0],["Uniclass Corretora De Seguros",40,13,10,0],["Asf Saude E Beneficos",38,12,9,5],["Felipe Furtado Carneiro",36,11,15,2],["Plena Saude Adm. E Prest. De Serv",36,9,13,2],["Usina Do Seguro Administradora E C",34,4,11,1],["Qualy V S A Intermediacao",34,7,13,0],["Digital Brasil Plano De Saude",34,4,14,2],["Gps Consult Em Planos De Saude",34,8,11,1],["Familia Mais Saude Adm Planos De S",33,6,22,0],["Bliss Assessoria Em Plano De Saude",33,8,3,0],["Dinasty Corretora De Seguros Unipe",33,7,15,1],["Yia Broker Corretora De Seg Massif",32,2,32,0],["Sl91 Salvador Conceito Em Vendas",31,0,14,1],["Valorize Corretora Assessoria Cons",31,4,12,2],["1A38-Felipe Furtado Carneiro",29,6,13,1],["G2M Solucoes Em Plano De Saude",29,5,17,0],["Corretora Fenix",29,7,12,2]],"cornao":[["Fenix Saude",48],["Linda Src Servicos De Planos De Sa",36],["Felipe Furtado Carneiro",17],["Sl 91 Salvador Conceito Em Vendas",13],["Uniclass Corretora De Seguros",13],["Asf Saude E Beneficos",12],["Sl91 Salvador Conceito Em Vendas",11],["C Camara Corretora De Planos De Sa",11]]}};
+const NM=['Vidas-lead','Falou conosco','Não falou','Agente respondeu','Sem agente','Fechado na GUP','Conversou e perdeu','Parou de responder','Improdutivo','Sem tag de encerr.'];
+const COL=['#7b8aa3','#5b8bc4','#7b8aa3','#5b8bc4','#7b8aa3','#2dd4a7','#a78bfa','#f2820d','#64748b','#f2c14e'];
+const DC=[COL[5],COL[6],COL[7],COL[8],COL[9]];
+const fm=v=>Math.round(v).toLocaleString('pt-BR');
+const pc=(a,b)=>b?(100*a/b).toFixed(1).replace('.',',')+'%':'0%';
+const $=id=>document.getElementById(id);
+const tip=$('tip');
+function tipOn(el,txt){el.addEventListener('mousemove',e=>{tip.style.display='block';tip.innerHTML=txt;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px'});el.addEventListener('mouseleave',()=>tip.style.display='none');}
+const row=(l,w,c,r)=>`<div class="r"><span class="n" title="${l}">${l}</span><div class="t"><i style="width:${Math.max(0,Math.min(100,w)).toFixed(1)}%;background:${c}"></i></div><span class="v">${r}</span></div>`;
+const NS='http://www.w3.org/2000/svg';
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+
+function sankey(d){
+  const svg=$('sk');svg.innerHTML='';
+  const S=d.S,nao=S-d.falou,f=d.fl,sem=f[1].map((v,i)=>v+f[2][i]);
+  const W=960,H=340,nw=14,top=8,bot=8,xs=[6,250,500,730];
+  const col=[[0],[1,2],[3,4],[5,6,7,8,9]];
+  const val={0:S,1:d.falou,2:nao,3:d.ag,4:S-d.ag};
+  for(let i=0;i<5;i++)val[5+i]=f[0][i]+sem[i];
+  const links=[[0,1,d.falou],[0,2,nao],[1,3,d.ag],[1,4,d.falou-d.ag],[2,4,nao]];
+  for(let i=0;i<5;i++){links.push([3,5+i,f[0][i]]);links.push([4,5+i,sem[i]]);}
+  const gap=10,node={};
+  col.forEach((c,ci)=>{
+    const tot=c.reduce((a,n)=>a+val[n],0),avail=H-top-bot-gap*(c.length-1),sc=avail/S;
+    let y=top;c.forEach(n=>{const h=Math.max(2,val[n]*sc);node[n]={x:xs[ci],y,h,sc:avail/S,out:0,inn:0};y+=h+gap;});
+  });
+  links.forEach(([a,b,v])=>{
+    if(v<=0)return;
+    const A=node[a],B=node[b],h=v*A.sc,hb=v*B.sc;
+    const y0=A.y+A.out,y1=B.y+B.inn;A.out+=h;B.inn+=hb;
+    const x0=A.x+nw,x1=B.x,mx=(x0+x1)/2;
+    const p=el(svg,'path',{d:`M${x0},${y0+h/2}C${mx},${y0+h/2} ${mx},${y1+hb/2} ${x1},${y1+hb/2}`,fill:'none',stroke:COL[a===0?b:(a===1||a===2?a:(b>=5?b:a))],'stroke-opacity':.30,'stroke-width':Math.max(1,Math.min(h,hb))});
+    tipOn(p,`${NM[a]} → ${NM[b]}<br><b>${fm(v)}</b> vidas (${pc(v,S)})`);
+  });
+  Object.keys(node).forEach(n=>{
+    const N=node[n];el(svg,'rect',{x:N.x,y:N.y,width:nw,height:N.h,fill:COL[n],rx:2});
+    el(svg,'text',{x:N.x+nw+7,y:N.y+N.h/2,dy:'.35em','text-anchor':'start',style:'fill:#e8edf5;font-size:11.5px;paint-order:stroke;stroke:#141d2c;stroke-width:3.5px;stroke-linejoin:round'},`${NM[n]} · ${fm(val[n])} (${pc(val[n],S)})`);
+  });
+}
+function colunas(id,vals,labels,colors,fmtv,suf){
+  const svg=$(id);svg.innerHTML='';const W=440,H=190,l=46,b=24,t=14,r=6;
+  const mx=Math.max(...vals,1)*1.1;
+  for(let i=0;i<=4;i++){const y=t+(H-t-b)*i/4;el(svg,'line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'#27344a','stroke-width':.5});el(svg,'text',{x:l-4,y:y+3,'text-anchor':'end'},fmtv(mx*(1-i/4)));}
+  const bw=(W-l-r)/vals.length;
+  vals.forEach((v,i)=>{
+    const h=(H-t-b)*v/mx,x=l+i*bw+bw*.15,w=bw*.7;
+    const rc=el(svg,'rect',{x,y:H-b-h,width:w,height:h,fill:Array.isArray(colors)?colors[i]:colors,rx:2});
+    tipOn(rc,`${labels[i]}<br><b>${fmtv(v)}${suf||''}</b>`);
+    el(svg,'text',{x:x+w/2,y:H-b+12,'text-anchor':'middle'},labels[i]);
+  });
+}
+function linhas(d){
+  const svg=$('ln');svg.innerHTML='';const W=440,H=190,l=36,b=24,t=10,r=22,se=d.sem,n=se.length;
+  for(let i=0;i<=4;i++){const y=t+(H-t-b)*i/4;el(svg,'line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'#27344a','stroke-width':.5});el(svg,'text',{x:l-4,y:y+3,'text-anchor':'end'},(100-25*i)+'%');}
+  const X=i=>n===1?(l+W-r)/2:l+(W-l-r)*i/(n-1),Y=v=>t+(H-t-b)*(1-v/100);
+  [[2,'#5b8bc4',''],[3,'#f2820d','6 3']].forEach(([k,c,da])=>{
+    el(svg,'polyline',{points:se.map((p,i)=>X(i)+','+Y(p[k])).join(' '),fill:'none',stroke:c,'stroke-width':2,'stroke-dasharray':da});
+    se.forEach((p,i)=>{const o=el(svg,'circle',{cx:X(i),cy:Y(p[k]),r:3.5,fill:c});tipOn(o,`semana de ${p[0]} · ${fm(p[1])} vidas<br><b>${String(p[k]).replace('.',',')}%</b>`);});
+  });
+  se.forEach((p,i)=>el(svg,'text',{x:X(i),y:H-b+12,'text-anchor':'middle'},p[0]));
+}
+function render(k){
+  const d=D[k],S=d.S,nao=S-d.falou;
+  $('k').innerHTML=[['Vidas-lead',fm(d.V),'venda externa, lead nosso · '+fm(S)+' com sessão'],['Falaram conosco',pc(d.falou,S),fm(d.falou)+' vidas'],['Não falamos',pc(nao,S),fm(nao)+' vidas'],['Cliente parou de responder',pc(d.des[2],S),fm(d.des[2])+' vidas'],['Fechado na GUP',pc(d.des[0],S),fm(d.des[0])+' vidas']].map(x=>`<div class="kpi"><small>${x[0]}</small><b>${x[1]}</b><em>${x[2]}</em></div>`).join('');
+  sankey(d);
+  const nomes=['Fechado na GUP','Conversou e perdeu','Parou de responder','Improdutivo','Sem tag de encerr.'];
+  const ord=[0,1,2,3,4].sort((a,b)=>d.des[b]-d.des[a]);
+  $('des').innerHTML=ord.map(i=>row(nomes[i],100*d.des[i]/S/0.45,DC[i],pc(d.des[i],S)+' · '+fm(d.des[i]))).join('');
+  linhas(d);
+  $('seg').innerHTML=['ADE','PF','PME'].filter(s=>d.seg[s]).map(s=>row({ADE:'Adesão',PF:'PF',PME:'PME'}[s],100*d.seg[s][1]/d.seg[s][0]/0.4,'#5b8bc4',pc(d.seg[s][1],d.seg[s][0])+' · '+fm(d.seg[s][0]))).join('');
+  $('idp').textContent='Vidas por tempo desde o 1º contato · '+pc(d.idade[4][0],S)+' já eram leads com mais de 90 dias; nesse grupo falaram conosco '+pc(d.idade[4][1],d.idade[4][0]);
+  colunas('id',d.idade.map(x=>x[0]),['Mesmo dia','1–7 d','8–30 d','31–90 d','>90 d'],['#3b5a85','#3b5a85','#3b5a85','#3b5a85','#5b8bc4'],fm,' vidas');
+  const tl=['1 sessão','2 sessões','3 sessões','4 a 5','6 ou mais'];
+  $('tent').innerHTML=d.tent.map((x,i)=>row(tl[i],100*x[1]/x[0],'#5b8bc4',pc(x[1],x[0])+' · '+fm(x[0]))).join('');
+  $('org').innerHTML=d.org.map(o=>{const p=100*o[2]/o[1];return row(o[0],p/0.7,p>=40?'#ef6a6a':'#7b8aa3',pc(o[2],o[1])+' · '+fm(o[1]));}).join('');
+  const hp=d.hora.map(x=>x[0]?100*x[1]/x[0]:0),med=100*nao/S;
+  colunas('hr',hp.map(v=>+v.toFixed(1)),[...Array(24).keys()].map(h=>h%3===0?h+'h':''),hp.map(v=>v>med?'#ef6a6a':'#64748b'),v=>Math.round(v)+'%','');
+  const dsum=d.delay.reduce((a,b)=>a+b,0);
+  $('dlp').textContent='Vidas com horário registrado: '+fm(dsum)+' de '+fm(d.ag)+' respondidas';
+  colunas('dl',d.delay,['<1 min','1–5','5–15','15–60','1–4 h','4–24 h','>24 h'],'#5b8bc4',fm,' vidas');
+  const mx=d.cornao[0]?d.cornao[0][1]:1;
+  $('cor').innerHTML=d.cornao.map(c=>row(c[0],100*c[1]/mx,'#ef6a6a',fm(c[1]))).join('');
+  $('tb').innerHTML=d.corr.map(c=>{const p=100*c[2]/c[1];return `<tr class="${p>25?'hot':''}"><td>${c[0]}</td><td>${fm(c[1])}</td><td>${fm(c[1]-c[2])}</td><td class="nao">${fm(c[2])}</td><td class="nao">${pc(c[2],c[1])}</td><td>${fm(c[3])}</td><td>${fm(c[4])}</td></tr>`;}).join('');
+}
+document.querySelectorAll('.filterbar button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filterbar button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(b.dataset.m);});
+render('todos');
+</script>
+</body>
+</html>
