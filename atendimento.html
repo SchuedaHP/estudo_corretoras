@@ -77,7 +77,7 @@
 </div>
 <main>
   <div class="mf"><b>MÊS DA VENDA</b>
-    <button data-m="todos" class="on">Todos</button><button data-m="2026-10">Outubro</button><button data-m="2026-11">Novembro</button><button data-m="2026-12">Dezembro</button>
+    <button data-m="todos">Todos</button><button data-m="2026-10">Outubro</button><button data-m="2026-11">Novembro</button><button data-m="2026-12" class="on">Dezembro</button>
     <span class="nt">métrica = vidas · dezembro parcial (vendas até 15/12; PF até 15/12, ainda incompleto)</span></div>
   <div class="kp" id="kp"></div>
   <div class="rd" id="rd"></div>
@@ -222,7 +222,7 @@ function conv(){
 }
 conv();
 document.querySelectorAll('.mf button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mf button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(b.dataset.m)});
-render('todos');
+render('2026-12');
 </script>
 </body>
 </html>
